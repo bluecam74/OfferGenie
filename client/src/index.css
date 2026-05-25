@@ -1,0 +1,24 @@
+@import '@fontsource/open-sans';
+
+:root {
+  --primary-800: #212121;
+  --primary-700: #2E2E2E;
+  --primary-600: #313131;
+  --primary-main: #111111;
+  --accent-main: #c5a95e;
+  --accent-10: #e9daba;
+  --secondary-main: #ffffff;
+  --font-family: 'Open Sans', sans-serif;
+  --drawer-width: 240px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #111111;
+  font-family: 'Open Sans', sans-serif;
+}
