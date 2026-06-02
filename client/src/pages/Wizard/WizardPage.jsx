@@ -39,16 +39,18 @@ export default function WizardPage() {
   });
 
   const currentStep = offer?.current_step || 1;
+  const maxVisitedStep = offer?.data?._maxStep || currentStep;
   const StepComponent = STEP_COMPONENTS[currentStep - 1];
   const isLastStep = currentStep === 8;
 
   const handleNext = async (stepData) => {
     setSaving(true);
     setError('');
+    const nextStep = isLastStep ? 8 : currentStep + 1;
     try {
       await api.put(`/offers/${id}`, {
-        data: stepData,
-        current_step: isLastStep ? 8 : currentStep + 1,
+        data: { ...stepData, _maxStep: Math.max(maxVisitedStep, nextStep) },
+        current_step: nextStep,
         status: isLastStep ? 'complete' : 'draft',
       });
       queryClient.invalidateQueries(['offer', id]);
@@ -67,6 +69,12 @@ export default function WizardPage() {
     queryClient.invalidateQueries(['offer', id]);
   };
 
+  const handleStepClick = async (stepNum) => {
+    if (stepNum === currentStep) return;
+    await api.put(`/offers/${id}`, { current_step: stepNum });
+    queryClient.invalidateQueries(['offer', id]);
+  };
+
   if (isLoading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
@@ -77,7 +85,7 @@ export default function WizardPage() {
 
   return (
     <Box>
-      <StepProgress currentStep={currentStep} />
+      <StepProgress currentStep={currentStep} maxVisitedStep={maxVisitedStep} onStepClick={handleStepClick} />
 
       {/* Step title */}
       <Box sx={{ mb: 2 }}>

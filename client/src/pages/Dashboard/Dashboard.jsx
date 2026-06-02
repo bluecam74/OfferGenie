@@ -52,7 +52,7 @@ export default function Dashboard() {
 
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          Could not load offers. Make sure the server is running on port 3001.
+          Could not load offers. Make sure the server is running on port 3000.
         </Alert>
       )}
 
