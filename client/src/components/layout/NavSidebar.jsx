@@ -13,7 +13,7 @@ export default function NavSidebar() {
   const handleNewOffer = async () => {
     try {
       const res = await api.post('/offers', { title: 'New Offer' });
-      navigate(`/wizard/${res.data.id}`);
+      navigate(`/offers/${res.data.id}?openAgent=1`);
     } catch {
       navigate('/dashboard');
     }

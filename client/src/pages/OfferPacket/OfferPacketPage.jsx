@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Box, Typography, Grid, Chip, CircularProgress, Alert,
   IconButton, Dialog, DialogTitle, DialogContent, DialogActions,
@@ -8,7 +8,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -160,9 +160,19 @@ function AgentBrokerageDialog({ open, onClose, offer, offerId }) {
 export default function OfferPacketPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState('');
   const [agentDialogOpen, setAgentDialogOpen] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('openAgent') === '1') {
+      setAgentDialogOpen(true);
+      params.delete('openAgent');
+      navigate({ pathname: location.pathname, search: params.toString() ? `?${params.toString()}` : '' }, { replace: true });
+    }
+  }, [location.pathname, location.search, navigate]);
 
   const { data: offer, isLoading, error } = useQuery({
     queryKey: ['offer', id],

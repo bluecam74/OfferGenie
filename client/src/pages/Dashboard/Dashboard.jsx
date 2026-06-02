@@ -27,7 +27,7 @@ export default function Dashboard() {
     try {
       const res = await api.post('/offers', { title: 'New Offer' });
       queryClient.invalidateQueries(['offers']);
-      navigate(`/wizard/${res.data.id}`);
+      navigate(`/offers/${res.data.id}?openAgent=1`);
     } catch (err) {
       console.error('Failed to create offer', err);
     }
