@@ -81,4 +81,19 @@ router.put('/:id', auth, (req, res) => {
   }
 });
 
+// DELETE /api/offers/:id
+router.delete('/:id', auth, async (req, res) => {
+  try {
+    const offer = db
+      .prepare('SELECT * FROM offers WHERE id = ? AND user_id = ?')
+      .get(req.params.id, req.user.userId);
+    if (!offer) return res.status(404).json({ message: 'Offer not found' });
+
+    db.prepare('DELETE FROM offers WHERE id = ?').run(req.params.id);
+    res.status(204).send();
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
 module.exports = router;

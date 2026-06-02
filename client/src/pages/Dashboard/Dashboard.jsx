@@ -1,6 +1,11 @@
-import { Box, Typography, Grid, Chip, CircularProgress, Alert } from '@mui/material';
+import { useState } from 'react';
+import {
+  Box, Typography, Grid, Chip, CircularProgress, Alert,
+  IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button,
+} from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../../services/api';
@@ -10,6 +15,8 @@ import { premiumBox } from '../../styles/premiumStyles';
 export default function Dashboard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [offerToDelete, setOfferToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const { data: offers = [], isLoading, error } = useQuery({
     queryKey: ['offers'],
@@ -23,6 +30,20 @@ export default function Dashboard() {
       navigate(`/wizard/${res.data.id}`);
     } catch (err) {
       console.error('Failed to create offer', err);
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!offerToDelete) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/offers/${offerToDelete.id}`);
+      queryClient.invalidateQueries(['offers']);
+      setOfferToDelete(null);
+    } catch (err) {
+      console.error('Failed to delete offer', err);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -71,20 +92,80 @@ export default function Dashboard() {
         </Box>
       )}
 
+      {/* Delete confirmation dialog */}
+      <Dialog
+        open={!!offerToDelete}
+        onClose={() => !deleting && setOfferToDelete(null)}
+        PaperProps={{
+          sx: {
+            background: '#2D2E32',
+            border: '1px solid rgba(197,169,94,0.25)',
+            borderRadius: '13px',
+            color: 'white',
+          },
+        }}
+      >
+        <DialogTitle sx={{ color: 'white', fontWeight: 700 }}>
+          Delete Offer?
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.65)' }}>
+            This will permanently delete the offer for{' '}
+            <strong style={{ color: 'white' }}>
+              {offerToDelete?.data?.propertyAddress || 'this offer'}
+            </strong>
+            . This cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+          <Button
+            onClick={() => setOfferToDelete(null)}
+            disabled={deleting}
+            sx={{ color: 'rgba(255,255,255,0.45)', textTransform: 'none', '&:hover': { color: 'white' } }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleDeleteConfirm}
+            disabled={deleting}
+            color="error"
+            variant="contained"
+            sx={{ textTransform: 'none', fontWeight: 600 }}
+          >
+            {deleting ? <CircularProgress size={18} sx={{ color: 'white' }} /> : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       {!isLoading && offers.length > 0 && (
         <Grid container spacing={2}>
           {offers.map((offer) => (
             <Grid item xs={12} sm={6} lg={4} key={offer.id}>
               <Box
-                onClick={() => navigate(`/wizard/${offer.id}`)}
+                onClick={() => navigate(`/offers/${offer.id}`)}
                 sx={{
                   ...premiumBox,
+                  position: 'relative',
                   cursor: 'pointer',
                   transition: 'transform 0.15s ease',
                   '&:hover': { transform: 'translateY(-2px)' },
                 }}
               >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                <IconButton
+                  size="small"
+                  onClick={(e) => { e.stopPropagation(); setOfferToDelete(offer); }}
+                  sx={{
+                    position: 'absolute',
+                    top: 8,
+                    right: 8,
+                    color: 'rgba(255,255,255,0.25)',
+                    '&:hover': { color: '#ef5350', background: 'rgba(211,47,47,0.1)' },
+                  }}
+                >
+                  <DeleteOutlineIcon fontSize="small" />
+                </IconButton>
+
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1, pr: 4 }}>
                   <Typography
                     variant="subtitle1"
                     sx={{ color: 'white', fontWeight: 600, flex: 1, mr: 1, lineHeight: 1.3 }}

@@ -55,7 +55,7 @@ export default function WizardPage() {
       });
       queryClient.invalidateQueries(['offer', id]);
       queryClient.invalidateQueries(['offers']);
-      if (isLastStep) navigate('/dashboard');
+      if (isLastStep) navigate(`/offers/${id}`);
     } catch {
       setError('Failed to save. Please try again.');
     } finally {
@@ -131,14 +131,20 @@ export default function WizardPage() {
 
         {/* Back button for review step */}
         {isLastStep && (
-          <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3, pt: 2, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
             <Button
               startIcon={<ArrowBackIcon />}
               onClick={handleBack}
               sx={{ color: 'rgba(255,255,255,0.45)', textTransform: 'none', '&:hover': { color: 'white' } }}
             >
-              Back to Agent Info
+              Back
             </Button>
+            <GradientButton
+              disabled={saving}
+              onClick={() => handleNext(offer?.data || {})}
+            >
+              {saving ? <CircularProgress size={18} sx={{ color: '#111' }} /> : 'Confirm & Complete ✓'}
+            </GradientButton>
           </Box>
         )}
       </Box>

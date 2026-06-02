@@ -43,7 +43,7 @@ export default function Step8_Review({ data, offerId }) {
     setDownloading(true);
     setDlError('');
     try {
-      const res = await api.post(`/offers/${offerId}/pdf`, {}, { responseType: 'blob' });
+      const res = await api.post(`/offers/${offerId}/pdf`, { type: 'rpa' }, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
@@ -123,12 +123,14 @@ export default function Step8_Review({ data, offerId }) {
       </Section>
 
       <Section title="Agent & Broker">
-        <Field label="Buyer's Agent" value={data.buyerAgentName} />
-        <Field label="Buyer's Agent License" value={data.buyerAgentLicense} />
-        <Field label="Buyer's Broker" value={data.buyerBrokerName} />
-        <Field label="Listing Agent" value={data.listingAgentName} />
-        <Field label="Listing Agent License" value={data.listingAgentLicense} />
-        <Field label="Listing Broker" value={data.listingBrokerName} />
+        <Field label="Buyer's Agent" value={data.agentInfo?.agentName} />
+        <Field label="Buyer's Agent DRE Lic #" value={data.agentInfo?.agentDRELic} />
+        <Field label="Buyer's Brokerage" value={data.agentInfo?.brokerageName} />
+        <Field label="Brokerage DRE Lic #" value={data.agentInfo?.brokerageDRELic} />
+        <Field label="Listing Agent" value={data.agentInfo?.sellerAgentName} />
+        <Field label="Listing Agent DRE Lic #" value={data.agentInfo?.sellerAgentDRELic} />
+        <Field label="Listing Brokerage" value={data.agentInfo?.sellerBrokerageName} />
+        <Field label="Listing Brokerage DRE Lic #" value={data.agentInfo?.sellerBrokerageDRELic} />
       </Section>
     </Box>
   );

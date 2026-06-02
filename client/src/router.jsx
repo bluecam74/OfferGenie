@@ -4,6 +4,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/Login/LoginPage';
 import Dashboard from './pages/Dashboard/Dashboard';
 import WizardPage from './pages/Wizard/WizardPage';
+import ADWizardPage from './pages/Wizard/ADWizardPage';
+import OfferPacketPage from './pages/OfferPacket/OfferPacketPage';
 import NotFound from './pages/404/NotFound';
 
 const router = createBrowserRouter([
@@ -13,7 +15,9 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Dashboard /> },
       { path: '/dashboard', element: <Dashboard /> },
+      { path: '/offers/:id', element: <OfferPacketPage /> },
       { path: '/wizard/:id', element: <WizardPage /> },
+      { path: '/wizard/:id/ad', element: <ADWizardPage /> },
     ],
   },
   { path: '*', element: <NotFound /> },
